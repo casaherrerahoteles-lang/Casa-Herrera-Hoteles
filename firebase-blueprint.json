@@ -1,0 +1,311 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Producto, suite o experiencia turística disponible en el catálogo de Casa Herrera Hoteles.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Suites y Estadías", "Experiencias Cusco"]
+        },
+        "price": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["PEN", "USD"]
+        },
+        "unitLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 600
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "category", "price", "currency", "unitLabel", "description", "imageUrl", "available", "featured", "sortOrder", "updatedAt"]
+    },
+    "HeroSlide": {
+      "title": "HeroSlide",
+      "description": "Imagen del carrete de portada con atractivos turísticos del Cusco.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "subtitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 240
+        },
+        "locationLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "videoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["title", "subtitle", "locationLabel", "imageUrl", "sortOrder", "updatedAt"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Fotografía de los espacios e instalaciones de Casa Herrera Hoteles.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "space": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 280
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["title", "space", "caption", "imageUrl", "sortOrder", "updatedAt"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Testimonio verificado de un huésped o cliente satisfecho.",
+      "type": "object",
+      "properties": {
+        "guestName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "originRole": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "stayContext": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "rating": {
+          "type": "number"
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["guestName", "originRole", "stayContext", "rating", "quote", "published", "createdAt"]
+    },
+    "Reservation": {
+      "title": "Reservation",
+      "description": "Solicitud de reserva o pedido registrado antes de confirmar por WhatsApp.",
+      "type": "object",
+      "properties": {
+        "guestName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "guestPhone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 30
+        },
+        "checkIn": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 30
+        },
+        "checkOut": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 30
+        },
+        "guests": {
+          "type": "number"
+        },
+        "requestType": {
+          "type": "string",
+          "enum": ["Reserva de Suite", "Pedido de Catálogo"]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 800
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pendiente", "Confirmada", "Completada"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["guestName", "guestPhone", "checkIn", "checkOut", "guests", "requestType", "summary", "status", "createdAt"]
+    },
+    "BusinessSettings": {
+      "title": "BusinessSettings",
+      "description": "Configuración general de Casa Herrera Hoteles (WhatsApp, dirección y coordenadas del mapa).",
+      "type": "object",
+      "properties": {
+        "hotelName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^[0-9]{8,20}$"
+        },
+        "phoneDisplay": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 30
+        },
+        "contactEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "address": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["hotelName", "whatsappNumber", "phoneDisplay", "contactEmail", "address", "latitude", "longitude", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Registro de administrador autorizado.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Catálogo público de suites, experiencias y productos artesanales."
+    },
+    "/heroSlides/{slideId}": {
+      "schema": { "$ref": "#/entities/HeroSlide" },
+      "description": "Carrete de 3 atractivos turísticos del Cusco en portada."
+    },
+    "/gallery/{galleryId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Galería de fotos del establecimiento."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Testimonios de clientes satisfechos."
+    },
+    "/reservations/{reservationId}": {
+      "schema": { "$ref": "#/entities/Reservation" },
+      "description": "Solicitudes de reserva y pedidos de catálogo (solo lectura/actualización admin)."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/BusinessSettings" },
+      "description": "Configuración pública de contacto y ubicación exacta del hotel."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Administradores autorizados."
+    }
+  }
+}

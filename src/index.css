@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --brand-green: #0E3B22;
+    --brand-green-dark: #092716;
+    --brand-crimson: #B81D24;
+    --brand-gold: #C89D3C;
+    --brand-canvas: #FAF8F4;
+    --brand-surface: #F2ECE0;
+    --brand-ink: #181A17;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes hero-marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-hero-marquee {
+  animation: hero-marquee-scroll 36s linear infinite;
+  will-change: transform;
+}
+
+.marquee-container:hover .animate-hero-marquee,
+.marquee-container:focus-within .animate-hero-marquee {
+  animation-play-state: paused;
+}
+
+/* Custom Brand Shield Cursor active only on fine pointer devices when enabled */
+@media (pointer: fine) {
+  body.brand-cursor-active,
+  body.brand-cursor-active * {
+    cursor: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

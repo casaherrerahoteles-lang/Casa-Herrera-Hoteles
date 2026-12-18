@@ -1,0 +1,184 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'casaherrerahoteles@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll(['name', 'category', 'price', 'currency', 'unitLabel', 'description', 'imageUrl', 'available', 'featured', 'sortOrder', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'category', 'price', 'currency', 'unitLabel', 'description', 'imageUrl', 'available', 'featured', 'sortOrder', 'updatedAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.category in ['Suites y Estadías', 'Experiencias Cusco']
+        && data.price is number && data.price >= 0 && data.price <= 100000
+        && data.currency in ['PEN', 'USD']
+        && data.unitLabel is string && data.unitLabel.size() >= 1 && data.unitLabel.size() <= 40
+        && data.description is string && data.description.size() >= 5 && data.description.size() <= 600
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 500
+        && data.available is bool
+        && data.featured is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidHeroSlide(data) {
+      return data.keys().hasAll(['title', 'subtitle', 'locationLabel', 'imageUrl', 'sortOrder', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'subtitle', 'locationLabel', 'imageUrl', 'videoUrl', 'sortOrder', 'updatedAt'])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 100
+        && data.subtitle is string && data.subtitle.size() >= 2 && data.subtitle.size() <= 240
+        && data.locationLabel is string && data.locationLabel.size() >= 2 && data.locationLabel.size() <= 80
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 500
+        && (!data.keys().hasAny(['videoUrl']) || (data.videoUrl is string && data.videoUrl.size() <= 500))
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 100
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll(['title', 'space', 'caption', 'imageUrl', 'sortOrder', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'space', 'caption', 'imageUrl', 'sortOrder', 'updatedAt'])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 100
+        && data.space is string && data.space.size() >= 2 && data.space.size() <= 60
+        && data.caption is string && data.caption.size() >= 2 && data.caption.size() <= 280
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 500
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 100
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTestimonial(data) {
+      return data.keys().hasAll(['guestName', 'originRole', 'stayContext', 'rating', 'quote', 'published', 'createdAt'])
+        && data.keys().hasOnly(['guestName', 'originRole', 'stayContext', 'rating', 'quote', 'published', 'createdAt'])
+        && data.guestName is string && data.guestName.size() >= 2 && data.guestName.size() <= 80
+        && data.originRole is string && data.originRole.size() >= 2 && data.originRole.size() <= 100
+        && data.stayContext is string && data.stayContext.size() >= 2 && data.stayContext.size() <= 100
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && data.quote is string && data.quote.size() >= 10 && data.quote.size() <= 500
+        && data.published is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidReservation(data) {
+      return data.keys().hasAll(['guestName', 'guestPhone', 'checkIn', 'checkOut', 'guests', 'requestType', 'summary', 'status', 'createdAt'])
+        && data.keys().hasOnly(['guestName', 'guestPhone', 'checkIn', 'checkOut', 'guests', 'requestType', 'summary', 'status', 'createdAt'])
+        && data.guestName is string && data.guestName.size() >= 2 && data.guestName.size() <= 100
+        && data.guestPhone is string && data.guestPhone.size() >= 6 && data.guestPhone.size() <= 30
+        && data.checkIn is string && data.checkIn.size() >= 4 && data.checkIn.size() <= 30
+        && data.checkOut is string && data.checkOut.size() >= 4 && data.checkOut.size() <= 30
+        && data.guests is number && data.guests >= 1 && data.guests <= 30
+        && data.requestType in ['Reserva de Suite', 'Pedido de Catálogo']
+        && data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 800
+        && data.status in ['Pendiente', 'Confirmada', 'Completada']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidBusinessSettings(data) {
+      return data.keys().hasAll(['hotelName', 'whatsappNumber', 'phoneDisplay', 'contactEmail', 'address', 'latitude', 'longitude', 'updatedAt'])
+        && data.keys().hasOnly(['hotelName', 'whatsappNumber', 'phoneDisplay', 'contactEmail', 'address', 'latitude', 'longitude', 'updatedAt'])
+        && data.hotelName is string && data.hotelName.size() >= 2 && data.hotelName.size() <= 100
+        && data.whatsappNumber is string && data.whatsappNumber.size() >= 8 && data.whatsappNumber.size() <= 20 && data.whatsappNumber.matches('^[0-9]{8,20}$')
+        && data.phoneDisplay is string && data.phoneDisplay.size() >= 6 && data.phoneDisplay.size() <= 30
+        && data.contactEmail is string && data.contactEmail.size() >= 5 && data.contactEmail.size() <= 120
+        && data.address is string && data.address.size() >= 5 && data.address.size() <= 200
+        && data.latitude is number && data.latitude >= -90 && data.latitude <= 90
+        && data.longitude is number && data.longitude >= -180 && data.longitude <= 180
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 120
+        && data.role == 'admin'
+        && data.createdAt is timestamp;
+    }
+
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(productId) && isValidProduct(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(productId) && isValidProduct(incoming()) && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'price', 'currency', 'unitLabel', 'description', 'imageUrl', 'available', 'featured', 'sortOrder', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    match /heroSlides/{slideId} {
+      allow get: if isValidId(slideId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(slideId) && isValidHeroSlide(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(slideId) && isValidHeroSlide(incoming()) && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subtitle', 'locationLabel', 'imageUrl', 'videoUrl', 'sortOrder', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(slideId);
+    }
+
+    match /gallery/{galleryId} {
+      allow get: if isValidId(galleryId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(galleryId) && isValidGalleryItem(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(galleryId) && isValidGalleryItem(incoming()) && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'space', 'caption', 'imageUrl', 'sortOrder', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(galleryId);
+    }
+
+    match /testimonials/{testimonialId} {
+      allow get: if isValidId(testimonialId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isAdmin() && isValidId(testimonialId) && isValidTestimonial(incoming()) && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(testimonialId) && isValidTestimonial(incoming()) && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['guestName', 'originRole', 'stayContext', 'rating', 'quote', 'published']);
+      allow delete: if isAdmin() && isValidId(testimonialId);
+    }
+
+    match /reservations/{reservationId} {
+      allow get: if isAdmin() && isValidId(reservationId);
+      allow list: if isAdmin();
+      allow create: if isValidId(reservationId) && isValidReservation(incoming()) && incoming().status == 'Pendiente' && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(reservationId) && isValidReservation(incoming()) && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isAdmin() && isValidId(reservationId);
+    }
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(settingId) && isValidBusinessSettings(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(settingId) && isValidBusinessSettings(incoming()) && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['hotelName', 'whatsappNumber', 'phoneDisplay', 'contactEmail', 'address', 'latitude', 'longitude', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(settingId);
+    }
+
+    match /admins/{userId} {
+      allow get: if isAdmin() && isValidId(userId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(userId) && isValidAdminUser(incoming()) && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+  }
+}

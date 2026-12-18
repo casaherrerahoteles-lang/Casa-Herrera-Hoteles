@@ -1,0 +1,6 @@
+{
+  "name": "Casa Herrera Hoteles — Cusco",
+  "description": "Sitio web oficial de Casa Herrera Hoteles en Cusco, Perú: catálogo de suites y productos artesanales con pedidos por WhatsApp, reservas, galería, mapa interactivo y panel de administración.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
